@@ -1,0 +1,72 @@
+# =====================
+# Java / Spring Boot
+# =====================
+
+# Compiled class files
+*.class
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+
+# Spring Boot logs
+*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
+# =====================
+# Angular
+# =====================
+
+# Dependencies
+node_modules/
+
+# Angular build
+dist/
+out-tsc/
+
+# Angular cache
+.angular/
+
+# Environment files
+src/environments/*.local.ts
+
+# npm logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Coverage
+coverage/
+
+
+# =====================
+# General
+# =====================
+
+.env
+.env.*
+
+*.tmp
+*.swp

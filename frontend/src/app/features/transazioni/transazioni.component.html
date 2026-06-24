@@ -1,0 +1,116 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Transazioni</h1>
+      <p class="page-subtitle">Storico operazioni di acquisto/vendita</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nuova Operazione</button>
+  </div>
+
+  <!-- Filter by portafoglio -->
+  <div class="flex items-center gap-3 mb-4">
+    <label class="form-label" style="margin-bottom:0; white-space:nowrap">Portafoglio:</label>
+    <select class="form-control" style="max-width:260px"
+            [(ngModel)]="selectedPortafoglioId" (ngModelChange)="loadTx()">
+      <option *ngFor="let p of portafogli" [value]="p.id">{{ p.nome }} — {{ p.clienteNomeCompleto }}</option>
+    </select>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Operazione</th>
+          <th>Titolo</th>
+          <th>Quantità</th>
+          <th>Prezzo</th>
+          <th>Commissioni</th>
+          <th>Controvalore</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of transazioni">
+          <td style="font-size:12px; color:var(--text-secondary)">{{ t.dataOperazione | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td><span class="badge" [ngClass]="tipoBadge(t.tipoOperazione)">{{ t.tipoOperazione }}</span></td>
+          <td>
+            <div class="flex items-center gap-2">
+              <span class="badge badge-accent">{{ t.titolo.ticker }}</span>
+              <span style="font-size:12px; color:var(--text-secondary)">{{ t.titolo.nome }}</span>
+            </div>
+          </td>
+          <td class="mono">{{ t.quantita | number:'1.0-4' }}</td>
+          <td class="mono">{{ t.prezzoUnitario | number:'1.2-4' }}</td>
+          <td class="mono text-muted">{{ t.commissioni | number:'1.2-2' }}</td>
+          <td class="mono" style="font-weight:600">{{ t.controvalore | currency:'EUR':'symbol':'1.2-2' }}</td>
+          <td class="text-muted" style="font-size:12px">{{ t.note || '—' }}</td>
+        </tr>
+        <tr *ngIf="transazioni.length === 0">
+          <td colspan="8">
+            <div class="empty-state">
+              <div class="empty-icon">⇄</div>
+              <div class="empty-title">Nessuna transazione</div>
+              <div class="empty-text">Registra la prima operazione con il pulsante in alto</div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showModal" (click)="showModal=false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">Nuova Operazione</h2>
+      <button class="modal-close" (click)="showModal=false">✕</button>
+    </div>
+    <form [formGroup]="form">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Portafoglio *</label>
+          <select class="form-control" formControlName="portafoglioId">
+            <option [value]="null" disabled>Seleziona...</option>
+            <option *ngFor="let p of portafogli" [value]="p.id">{{ p.nome }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo Operazione *</label>
+          <select class="form-control" formControlName="tipoOperazione">
+            <option *ngFor="let t of tipiOp" [value]="t">{{ t }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Titolo *</label>
+        <select class="form-control" formControlName="titoloId">
+          <option [value]="null" disabled>Seleziona titolo...</option>
+          <option *ngFor="let t of titoli" [value]="t.id">{{ t.ticker }} — {{ t.nome }}</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Quantità *</label>
+          <input class="form-control" formControlName="quantita" type="number" step="0.0001" min="0.0001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prezzo Unitario *</label>
+          <input class="form-control" formControlName="prezzoUnitario" type="number" step="0.0001" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Commissioni (€)</label>
+        <input class="form-control" formControlName="commissioni" type="number" step="0.01" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Note</label>
+        <input class="form-control" formControlName="note" placeholder="Note opzionali...">
+      </div>
+    </form>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="showModal=false">Annulla</button>
+      <button class="btn btn-primary" (click)="save()">Esegui Operazione</button>
+    </div>
+  </div>
+</div>

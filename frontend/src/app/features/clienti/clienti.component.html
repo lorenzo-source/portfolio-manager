@@ -1,0 +1,124 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Clienti</h1>
+      <p class="page-subtitle">{{ clienti.length }} clienti registrati</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nuovo Cliente</button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar mb-4" style="max-width:360px">
+    <span class="search-icon">⌕</span>
+    <input class="form-control" placeholder="Cerca per nome, cognome, email..."
+           [(ngModel)]="searchQuery" (ngModelChange)="applyFilter()">
+  </div>
+
+  <!-- Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Cliente</th>
+          <th>Email</th>
+          <th>Telefono</th>
+          <th>Profilo Rischio</th>
+          <th>Portafogli</th>
+          <th>Valore Totale</th>
+          <th>Registrato</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of filtered">
+          <td>
+            <div class="flex items-center gap-3">
+              <div class="avatar">{{ c.nome[0] }}{{ c.cognome[0] }}</div>
+              <div>
+                <div style="font-weight:500">{{ c.nome }} {{ c.cognome }}</div>
+                <div class="text-muted" style="font-size:11.5px">{{ c.codiceFiscale }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-muted">{{ c.email }}</td>
+          <td class="text-muted">{{ c.telefono || '—' }}</td>
+          <td><span class="badge" [ngClass]="profiloBadge(c.profiloRischio)">{{ c.profiloRischio }}</span></td>
+          <td class="mono">{{ c.numeroPortafogli }}</td>
+          <td class="mono">{{ c.valoreTotalePortafogli | currency:'EUR':'symbol':'1.0-0' }}</td>
+          <td class="text-muted" style="font-size:12px">{{ c.dataRegistrazione | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <div class="flex gap-2">
+              <button class="btn btn-ghost btn-sm" (click)="openEdit(c)">Modifica</button>
+              <button class="btn btn-danger btn-sm" (click)="delete(c.id)">✕</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filtered.length === 0 && !loading">
+          <td colspan="8">
+            <div class="empty-state">
+              <div class="empty-icon">◎</div>
+              <div class="empty-title">Nessun cliente trovato</div>
+              <div class="empty-text">Aggiungi il primo cliente usando il pulsante in alto</div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" *ngIf="showModal" (click)="showModal=false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ editMode ? 'Modifica Cliente' : 'Nuovo Cliente' }}</h2>
+      <button class="modal-close" (click)="showModal=false">✕</button>
+    </div>
+
+    <form [formGroup]="form">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Nome *</label>
+          <input class="form-control" formControlName="nome" placeholder="Mario">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cognome *</label>
+          <input class="form-control" formControlName="cognome" placeholder="Rossi">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email *</label>
+        <input class="form-control" formControlName="email" type="email" placeholder="mario.rossi@email.it">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Codice Fiscale</label>
+          <input class="form-control" formControlName="codiceFiscale" placeholder="RSSMRA80A01H501Z">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telefono</label>
+          <input class="form-control" formControlName="telefono" placeholder="+39 02 1234567">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Data Nascita</label>
+          <input class="form-control" formControlName="dataNascita" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profilo Rischio</label>
+          <select class="form-control" formControlName="profiloRischio">
+            <option *ngFor="let p of profiliRischio" [value]="p">{{ p }}</option>
+          </select>
+        </div>
+      </div>
+    </form>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="showModal=false">Annulla</button>
+      <button class="btn btn-primary" (click)="save()">
+        {{ editMode ? 'Salva Modifiche' : 'Crea Cliente' }}
+      </button>
+    </div>
+  </div>
+</div>

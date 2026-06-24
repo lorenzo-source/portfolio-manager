@@ -1,0 +1,157 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Portafogli</h1>
+      <p class="page-subtitle">{{ portafogli.length }} portafogli totali</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nuovo Portafoglio</button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Cliente</th>
+          <th>Stato</th>
+          <th>Valore Iniziale</th>
+          <th>Valore Attuale</th>
+          <th>Plusvalenza</th>
+          <th>Posizioni</th>
+          <th>Creato</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of portafogli" (click)="openDetail(p)">
+          <td style="font-weight:500">{{ p.nome }}</td>
+          <td class="text-muted">{{ p.clienteNomeCompleto }}</td>
+          <td><span class="badge" [ngClass]="statoBadge(p.stato)">{{ p.stato }}</span></td>
+          <td class="mono">{{ p.valoreIniziale | currency:'EUR':'symbol':'1.0-0' }}</td>
+          <td class="mono" style="font-weight:600">{{ p.valoreAttuale | currency:'EUR':'symbol':'1.0-0' }}</td>
+          <td>
+            <div class="flex items-center gap-2">
+              <span class="mono" [class.positive]="p.plusvalenzaLorda >= 0" [class.negative]="p.plusvalenzaLorda < 0">
+                {{ p.plusvalenzaLorda >= 0 ? '+' : '' }}{{ p.plusvalenzaLorda | currency:'EUR':'symbol':'1.0-0' }}
+              </span>
+              <span class="badge" [class.badge-green]="p.plusvalenzaPercentuale >= 0"
+                    [class.badge-red]="p.plusvalenzaPercentuale < 0">
+                {{ p.plusvalenzaPercentuale >= 0 ? '+' : '' }}{{ p.plusvalenzaPercentuale | number:'1.2-2' }}%
+              </span>
+            </div>
+          </td>
+          <td class="mono">{{ p.numeroPosizioni }}</td>
+          <td class="text-muted" style="font-size:12px">{{ p.dataCreazione | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <div class="flex gap-2" (click)="$event.stopPropagation()">
+              <button class="btn btn-ghost btn-sm" (click)="openEdit(p)">Modifica</button>
+              <button class="btn btn-danger btn-sm" (click)="delete(p.id)">✕</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="portafogli.length === 0">
+          <td colspan="9">
+            <div class="empty-state">
+              <div class="empty-icon">◫</div>
+              <div class="empty-title">Nessun portafoglio</div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal-backdrop" *ngIf="showModal" (click)="showModal=false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ editMode ? 'Modifica Portafoglio' : 'Nuovo Portafoglio' }}</h2>
+      <button class="modal-close" (click)="showModal=false">✕</button>
+    </div>
+    <form [formGroup]="form">
+      <div class="form-group">
+        <label class="form-label">Nome *</label>
+        <input class="form-control" formControlName="nome" placeholder="es. Portafoglio Principale">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descrizione</label>
+        <input class="form-control" formControlName="descrizione" placeholder="Descrizione opzionale">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cliente *</label>
+        <select class="form-control" formControlName="clienteId">
+          <option [value]="null" disabled>Seleziona cliente...</option>
+          <option *ngFor="let c of clienti" [value]="c.id">{{ c.nome }} {{ c.cognome }}</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Valore Iniziale (€)</label>
+          <input class="form-control" formControlName="valoreIniziale" type="number" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stato</label>
+          <select class="form-control" formControlName="stato">
+            <option *ngFor="let s of stati" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+      </div>
+    </form>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="showModal=false">Annulla</button>
+      <button class="btn btn-primary" (click)="save()">{{ editMode ? 'Salva' : 'Crea' }}</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-backdrop" *ngIf="showDetail && detailPortafoglio" (click)="showDetail=false">
+  <div class="modal detail-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ detailPortafoglio.nome }}</h2>
+      <button class="modal-close" (click)="showDetail=false">✕</button>
+    </div>
+    <div class="detail-stats">
+      <div class="detail-stat">
+        <div class="detail-stat-label">Valore Attuale</div>
+        <div class="detail-stat-value mono">{{ detailPortafoglio.valoreAttuale | currency:'EUR':'symbol':'1.2-2' }}</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-label">Plusvalenza</div>
+        <div class="detail-stat-value mono"
+             [class.positive]="detailPortafoglio.plusvalenzaLorda >= 0"
+             [class.negative]="detailPortafoglio.plusvalenzaLorda < 0">
+          {{ detailPortafoglio.plusvalenzaLorda >= 0 ? '+' : '' }}{{ detailPortafoglio.plusvalenzaLorda | currency:'EUR':'symbol':'1.2-2' }}
+        </div>
+      </div>
+    </div>
+    <hr class="divider">
+    <div class="card-title">Posizioni ({{ detailPortafoglio.numeroPosizioni }})</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Ticker</th>
+          <th>Quantità</th>
+          <th>PMC</th>
+          <th>Valore</th>
+          <th>P/L %</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let pos of detailPortafoglio.posizioni">
+          <td><span class="badge badge-accent">{{ pos.titolo.ticker }}</span></td>
+          <td class="mono">{{ pos.quantita | number:'1.0-4' }}</td>
+          <td class="mono">{{ pos.prezzoMedioCarico | number:'1.2-4' }}</td>
+          <td class="mono">{{ pos.valoreAttuale | currency:'EUR':'symbol':'1.2-2' }}</td>
+          <td>
+            <span class="badge" [class.badge-green]="pos.plusvalenzaLordaPercentuale >= 0"
+                  [class.badge-red]="pos.plusvalenzaLordaPercentuale < 0">
+              {{ pos.plusvalenzaLordaPercentuale >= 0 ? '+' : '' }}{{ pos.plusvalenzaLordaPercentuale | number:'1.2-2' }}%
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

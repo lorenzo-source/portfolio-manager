@@ -1,0 +1,52 @@
+<div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">PortfolioMgr</span>
+      </div>
+      <button class="collapse-btn" (click)="toggleSidebar()">
+        <span>{{ sidebarCollapsed ? '›' : '‹' }}</span>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/dashboard" routerLinkActive="active">
+        <span class="nav-icon">⬡</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a class="nav-item" routerLink="/clienti" routerLinkActive="active">
+        <span class="nav-icon">◎</span>
+        <span class="nav-label">Clienti</span>
+      </a>
+      <a class="nav-item" routerLink="/portafogli" routerLinkActive="active">
+        <span class="nav-icon">◫</span>
+        <span class="nav-label">Portafogli</span>
+      </a>
+      <a class="nav-item" routerLink="/titoli" routerLinkActive="active">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">Titoli</span>
+      </a>
+      <a class="nav-item" routerLink="/transazioni" routerLinkActive="active">
+        <span class="nav-icon">⇄</span>
+        <span class="nav-label">Transazioni</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">GF</div>
+        <div class="user-details">
+          <span class="user-name">Gestore</span>
+          <span class="user-role">Amministratore</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

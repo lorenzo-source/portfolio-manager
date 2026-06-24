@@ -1,0 +1,89 @@
+<!-- dashboard.component.html -->
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Panoramica del patrimonio gestito — aggiornato ora</p>
+    </div>
+    <div class="flex gap-2">
+      <span class="badge badge-green">● Sistema attivo</span>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="grid-4 mb-4" *ngIf="stats">
+    <div class="stat-card">
+      <div class="card-title">Clienti Totali</div>
+      <div class="stat-value mono">{{ stats.totaleClienti }}</div>
+      <div class="stat-label">Clienti registrati</div>
+    </div>
+    <div class="stat-card">
+      <div class="card-title">Portafogli Attivi</div>
+      <div class="stat-value mono">{{ stats.totalePortafogli }}</div>
+      <div class="stat-label">Portafogli gestiti</div>
+    </div>
+    <div class="stat-card">
+      <div class="card-title">Patrimonio Gestito</div>
+      <div class="stat-value mono">{{ stats.valoreGestito | currency:'EUR':'symbol':'1.0-0' }}</div>
+      <div class="stat-label">Valore totale portafogli</div>
+    </div>
+    <div class="stat-card">
+      <div class="card-title">Plusvalenza Totale</div>
+      <div class="stat-value mono" [class.positive]="stats.plusvalenzaTotale >= 0"
+           [class.negative]="stats.plusvalenzaTotale < 0">
+        {{ stats.plusvalenzaTotale | currency:'EUR':'symbol':'1.0-0' }}
+      </div>
+      <div class="stat-label">Performance complessiva</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Top Portafogli -->
+    <div class="card">
+      <div class="card-title">Top 5 Portafogli per Valore</div>
+      <div *ngFor="let p of stats?.top5Portafogli; let i = index" class="portfolio-row">
+        <div class="rank-badge">{{ i + 1 }}</div>
+        <div class="portfolio-info">
+          <div class="portfolio-name">{{ p.nome }}</div>
+          <div class="portfolio-owner text-muted">{{ p.clienteNomeCompleto }}</div>
+        </div>
+        <div class="portfolio-value">
+          <div class="mono">{{ p.valoreAttuale | currency:'EUR':'symbol':'1.0-0' }}</div>
+          <div class="badge"
+               [class.badge-green]="p.plusvalenzaPercentuale >= 0"
+               [class.badge-red]="p.plusvalenzaPercentuale < 0">
+            {{ p.plusvalenzaPercentuale >= 0 ? '+' : '' }}{{ p.plusvalenzaPercentuale | number:'1.2-2' }}%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Best performing titoli -->
+    <div class="card">
+      <div class="card-title">Migliori Performance Giornaliere</div>
+      <div *ngFor="let t of stats?.titoliBestPerformance" class="titolo-row">
+        <div class="ticker-badge">{{ t.ticker }}</div>
+        <div class="titolo-info">
+          <div class="titolo-name">{{ t.nome }}</div>
+          <div class="titolo-meta text-muted">{{ t.mercato }} · {{ t.settore }}</div>
+        </div>
+        <div class="titolo-price">
+          <div class="mono">{{ t.prezzoCorrente | currency:(t.valuta || 'EUR'):'symbol':'1.2-2' }}</div>
+          <div class="badge"
+               [class.badge-green]="t.variazioneGiornaliera >= 0"
+               [class.badge-red]="t.variazioneGiornaliera < 0">
+            {{ t.variazioneGiornaliera >= 0 ? '+' : '' }}{{ t.variazioneGiornaliera | number:'1.2-2' }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div *ngIf="!stats" class="grid-4 mb-4">
+    <div class="stat-card skeleton" style="height:90px"></div>
+    <div class="stat-card skeleton" style="height:90px"></div>
+    <div class="stat-card skeleton" style="height:90px"></div>
+    <div class="stat-card skeleton" style="height:90px"></div>
+  </div>
+</div>

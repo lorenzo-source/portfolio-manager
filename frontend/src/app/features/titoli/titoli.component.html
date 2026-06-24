@@ -1,0 +1,111 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Titoli</h1>
+      <p class="page-subtitle">Anagrafica strumenti finanziari</p>
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">+ Nuovo Titolo</button>
+  </div>
+
+  <div class="search-bar mb-4" style="max-width:360px">
+    <span class="search-icon">⌕</span>
+    <input class="form-control" placeholder="Cerca ticker o nome..."
+           [(ngModel)]="searchQuery" (ngModelChange)="applyFilter()">
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Ticker</th>
+          <th>Nome</th>
+          <th>Tipo</th>
+          <th>Mercato</th>
+          <th>Settore</th>
+          <th>Prezzo</th>
+          <th>Var. %</th>
+          <th>Valuta</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of filtered">
+          <td><span class="badge badge-accent">{{ t.ticker }}</span></td>
+          <td style="font-weight:500">{{ t.nome }}</td>
+          <td><span class="badge" [ngClass]="tipoBadge(t.tipoTitolo)">{{ t.tipoTitolo }}</span></td>
+          <td class="text-muted">{{ t.mercato || '—' }}</td>
+          <td class="text-muted">{{ t.settore || '—' }}</td>
+          <td class="mono">{{ t.prezzoCorrente | number:'1.2-4' }}</td>
+          <td>
+            <span *ngIf="t.variazioneGiornaliera !== null"
+                  [class.positive]="t.variazioneGiornaliera >= 0"
+                  [class.negative]="t.variazioneGiornaliera < 0"
+                  class="mono">
+              {{ t.variazioneGiornaliera >= 0 ? '+' : '' }}{{ t.variazioneGiornaliera | number:'1.2-2' }}%
+            </span>
+            <span *ngIf="t.variazioneGiornaliera === null" class="text-muted">—</span>
+          </td>
+          <td class="text-muted">{{ t.valuta }}</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" (click)="openEdit(t)">Modifica</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showModal" (click)="showModal=false">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">{{ editMode ? 'Modifica Titolo' : 'Nuovo Titolo' }}</h2>
+      <button class="modal-close" (click)="showModal=false">✕</button>
+    </div>
+    <form [formGroup]="form">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Ticker *</label>
+          <input class="form-control" formControlName="ticker" placeholder="ENI" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select class="form-control" formControlName="tipoTitolo">
+            <option *ngFor="let t of tipi" [value]="t">{{ t }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nome *</label>
+        <input class="form-control" formControlName="nome" placeholder="Nome completo del titolo">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Mercato</label>
+          <input class="form-control" formControlName="mercato" placeholder="MIL, NASDAQ...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valuta</label>
+          <input class="form-control" formControlName="valuta" placeholder="EUR">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Settore</label>
+        <input class="form-control" formControlName="settore" placeholder="Tecnologia, Energia...">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Prezzo Corrente</label>
+          <input class="form-control" formControlName="prezzoCorrente" type="number" step="0.0001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Variazione % Giornaliera</label>
+          <input class="form-control" formControlName="variazioneGiornaliera" type="number" step="0.01">
+        </div>
+      </div>
+    </form>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" (click)="showModal=false">Annulla</button>
+      <button class="btn btn-primary" (click)="save()">{{ editMode ? 'Salva' : 'Crea' }}</button>
+    </div>
+  </div>
+</div>
