@@ -12,10 +12,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.context.annotation.Profile;
+
 @Component
+@Profile("dev")
 @RequiredArgsConstructor
 @Slf4j
-public class DataLoader implements CommandLineRunner {
+public class DataLoader implements CommandLineRunner  {
 
     private final ClienteRepository clienteRepo;
     private final PortafoglioRepository portafoglioRepo;
@@ -26,6 +29,11 @@ public class DataLoader implements CommandLineRunner {
     @Override
     public void run(String... args) {
         log.info("Caricamento dati di esempio...");
+
+        if (titoloRepo.count() > 0) {
+            log.info("Dati già presenti, skip del caricamento.");
+            return;
+        }
 
         // ── Titoli ───────────────────────────────────────────────────────────
         var eni = titoloRepo.save(Titolo.builder().ticker("ENI").nome("ENI S.p.A.")
